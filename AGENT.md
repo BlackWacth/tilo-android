@@ -1,51 +1,98 @@
 # AGENT.md — Tilo Android 项目指南（供 AI Agent 快速上手）
 
-改动任何代码前先读完本文档；需要产品背景再看 docs/PRD.md。
+改动任何代码/文档前先读完本文档；需求、架构、阶段进度看 `docs/PLAN.md`；当前阶段细节看 `docs/stages/M*.md`。
 
 ## 项目一句话
 
-Tilo Android 客户端：句子流英语学习 App——每屏一句、每个词可点弹卡、跟读评测（读出来说出来）、FSRS 复习。Kotlin + Jetpack Compose + Material3，**离线优先**。
+Tilo Android 客户端：句子流英语学习 App——每屏一句、每个词可点弹卡、跟读评测（读出来说出来）、FSRS 复习。Kotlin + Jetpack Compose + Material3，**必须登录**，本地缓存优先（可选全量数据包），离线可用。
 
 ## 当前状态
 
-仅有 PRD 与目录骨架，M1 未开始。服务端已完成 M1：auth 接口契约见 tilo-server 仓库 `docs/API.md`（统一信封格式必须遵守），M2 设计见 tilo-server `docs/DESIGN_M2.md`。
+- 项目版本：`0.1.0`（仓库根 `VERSION` 文件，唯一版本源）
+- 仅有文档与目录骨架：**M0 未开始**；阶段总表/进度见 `docs/PLAN.md` §0/§9
+- 服务端 M1–M4 已上线：Base URL `https://tilo.sowhat.vip/api/v1`；契约见 `tilo-server/docs/API.md`、`tilo-server/docs/ERROR_CODES.md`
 
 ## 文档地图
 
 | 文档 | 内容 |
 |---|---|
-| `docs/PRD.md` | 产品定义、架构图、核心流程、里程碑状态表（**每次任务后必须更新状态**） |
+| `docs/PLAN.md` | **唯一主文档**：需求、技术选型、架构、决策记录、数据/网络/流程设计、阶段总进度表、版本记录 |
+| `docs/stages/M0.md` … `M5.md` | 每阶段详细设计 + **TODO list** + 验收标准 + 会话进度记录（中断续做依据） |
+| `docs/SERVER_CHANGES.md` | 需要服务端调整/新增功能时的请求登记（固定格式，见规则 4） |
+| `docs/BUILD.md` | Docker 构建、缓存路径、APK 产物、联调地址/账号说明（M0 产出） |
+| `AGENT.md`（本文） | 项目指南 + 硬性规则 |
+
+> `docs/PRD.md` 已废弃删除，不再维护；需求与计划全部合并进 `docs/PLAN.md`。
+
+## 硬性规则
+
+1. **文档唯一性**：需求和计划只维护 `docs/PLAN.md` + `docs/stages/M*.md`；不新建/恢复 PRD 或其它平行需求文档。文档与代码同任务更新。
+2. **阶段 TODO list（断点续做）**：每个阶段详细设计文档必须包含「带编号 checkbox 的 TODO list + 当前进度（已完成/总数）+ 验收标准 + 会话进度记录（每次工作结束追加：日期/版本、已完成、未完成/阻塞、下一步）」。**每次开始工作**：先读 PLAN 阶段总表 → 对应阶段文档的 TODO 与会话记录；**每次结束工作**：勾选完成任务、追加会话记录、更新 PLAN 阶段进度表（状态/进度计数/当前任务）与阶段文档头部进度。目的：任何中断后新开会话可无缝衔接。
+3. **版本规则（从项目初始即执行）**：根目录 `VERSION` 为唯一版本源（SemVer）；**每次修改并提交都必须提升版本**（文档/修复 → PATCH，阶段交付 → MINOR，不兼容重构 → MAJOR），并在 `docs/PLAN.md` §13 版本记录追加一行（版本/日期/说明）；Gradle 接入后 `versionName` 直接读 `VERSION`；提交前检查 `VERSION` 相对上次已递增。
+4. **服务端变更/新增功能请求**：凡需要 `tilo-server` 调整或新增功能，必须在 `docs/SERVER_CHANGES.md` 登记（一条请求一个章节，编号 SC-xxx，状态标记 🔵/🟡/✅/❌），正文固定 5 段顺序：
+   ```
+   <当前 android 项目版本>
+   <日期>
+   <调整、新增原因>
+   <期望达到什么效果>
+   <举例说明效果>
+   ```
+   未登记的变更不得直接依赖；服务端上线后回填状态与日期。
+5. **方案先行**：架构/选型变更先给「编号决策表 + 推荐方案 + 理由」让用户逐条确认，未确认前不写实现代码（用户偏好「先讨论不落实」）。
+6. **契约唯一依据**：`tilo-server/docs/API.md`（请求规范/信封/接口）与 `ERROR_CODES.md`；与其它文档冲突时以 API.md 为准并同步修正本仓文档。所有需认证的 GET/POST 都带 `Authorization: Bearer <access_token>`；业务分支只看 `error.code`，不依赖 HTTP 状态码。
+7. **产品红线**：无游客、必须登录；内容读取 = 本地缓存优先 → 未命中回源 server → 成功缓存；APK 不内置 `content.db`；设置页提供一次性下载全部数据；跟读评测 100% 端侧、音频不持久保存、不上传；例句朗读用系统 TTS（Piper 后置）。
+8. **构建环境**：本机无 JDK/Android SDK/adb，一律 Docker（命令见 `docs/BUILD.md`，M0 产出）；Gradle/SDK 缓存与构建输出落 `/vol1/1000/works/workspace/tilo/.cache/`，禁止占满根分区；可写容器加 `--user "$(id -u):$(id -g)" -e HOME=/tmp`。
+9. **仓库卫生**：不提交 `build/`、`*.db`、`local.properties`、签名 keystore。
+10. **任务收尾 checklist**：
+    1. Docker 构建（`:app:assembleDebug`）+ 单测通过 + 真机/接口实测
+    2. 阶段文档 TODO 勾选 + 追加会话记录；`docs/PLAN.md` 阶段表/进度更新（✅ 需日期+版本/commit）
+    3. 提升 `VERSION` + `docs/PLAN.md` §13 版本记录追加
+    4. 需要时更新 `docs/SERVER_CHANGES.md`
+    5. 提交并 `git push` 后核对 `git ls-remote origin main` 与本地 `HEAD` 一致
 
 ## 规划模块与依赖方向
 
 ```
-app/                  壳工程 + 导航
-core/model/           DTO + 领域模型（纯 Kotlin，KMP-ready，禁依赖 Android）
-core/data/            Room / Ktor Client / 内容包管理
+app/                  壳工程 + 导航 + 登录守卫 + Hilt 装配
+core/model/           纯 Kotlin：DTO / 领域模型 / 错误码 / tokenizer / 对齐算法 / FSRS 接口（禁依赖 Android）
+core/data/            Room（内容缓存 + 用户进度）/ Ktor / 同步 / 内容仓库 / 音频 / ASR / TTS
 core/design/          Material3 主题、通用组件
+feature/auth/         登录 / 注册
 feature/flow/         句子流主界面
 feature/wordcard/     点词弹卡
 feature/readaloud/    录音 + 评测 + 三色标记
 feature/review/       FSRS 复习队列
-feature/auth/         登录/注册
+feature/profile/      我的：账号、同步状态、数据/模型管理、设置、关于
 ```
 
 依赖方向：`feature → core/{model,data,design}`，**禁止反向**。
 
-## 关键技术选型（已定，勿擅自更换）
+## 关键技术选型（已定，勿擅自更换；详见 PLAN §2/§4）
 
-- sherpa-onnx（端侧 ASR / forced alignment，官方 Android AAR + Kotlin API）
-- 固定语料音频预生成优先，端侧 Piper 仅兜底
-- Room 本地库、Ktor Client、FSRS 本地调度（fsrs-kotlin）、minSdk 26
+- Kotlin 2.x + Jetpack Compose + Material3；MVI（ViewModel + StateFlow）；Hilt 从 M1 起；minSdk 26
+- **Room 统一**本地库（内容缓存表 + 用户进度表），不使用 SQLDelight
+- Ktor Client（OkHttp）+ kotlinx-serialization；Token 用 DataStore + Keystore AES-GCM 加密
+- sherpa-onnx 端侧 ASR（M3 先 spike 定 AAR 来源与模型）；系统 TextToSpeech 做例句朗读（MVP）；media3 ExoPlayer 播放单词发音
+- FSRS 本地调度（M4-T0 选型/自实现）；同步协议 rev 游标 + 按条 LWW + tombstone
 
 ## 关键流程速记
 
-- **点词三级查找**：token → 小写归一 → 服务端 `lemma_index`（GET /lookup）→ 未命中(20002)走客户端内置虚词词典兜底
-- **跟读评测 MVP**：录音 → sherpa-onnx 转写 → 与目标句编辑距离对齐 → 绿=对 / 黄=漏 / 红=错；音素级 GOP 是后续进阶
-- **游客可完整学习**，登录仅用于云同步；评测 100% 端侧，音频不上传
+- **启动/登录**：无游客；无 token → 登录页；access 过期且在线 → 静默 refresh；离线保持会话不强制登出；仅刷新返回 `10004/10005/10006` 才清 token 回登录
+- **点词**：token 归一 → 本地 `cached_word(id)` → 本地 `cached_lemma` → 在线 `GET /lookup` 回源并缓存（`exact=false` 写 lemma）→ `20002`/离线走内置兜底词典（`fallback_dict.json`）→ 仍未命中「未收录」
+- **词卡详情**：`cached_word.detail_loaded=0` 时 `GET /words/{id}` 缓存 examples
+- **全量数据**：设置页一键下载 → `/content/version` → `/content/manifest` → `/content/db` 校验 sha256 → Room 事务导入（ATTACH + INSERT SELECT + 行数校验）→ 发音包 zip 解压；`content_meta` 记录 mode/version
+- **跟读评测 MVP**：录音 16k mono → 能量 VAD → sherpa-onnx 转写 → 归一化 → 词级 Levenshtein DP 对齐 → 绿=对 / 黄=漏 / 红=错 + 分数；错词入复习候选；音素级 GOP 后续
+- **同步**：本地 `progress_item.dirty=1` 待推；pull 按 `sync_state.cursor`（`GET /sync/progress?since=&limit=` 直到 `has_more=false`）；push ≤200 条（`POST /sync/progress`），`stale` 用服务端 `item` 覆盖；`updated_at` 用 push 响应 `server_time` 校准；sentence 键 = `sha256(归一化 en)[:16]`
 
-## 任务收尾（每次）
+## 已踩过的坑（继续补充）
 
-1. 验收：`./gradlew :app:assembleDebug` 通过 + 功能实测
-2. 更新 `docs/PRD.md` §8 里程碑状态表（⬜ 未开始 / 🔨 进行中 / ✅ 完成，✅ 附日期与 commit）
-3. `git push` 后核对本地与 `git ls-remote` commit 一致
+- **注册/登录字段是 `username` + `password`，没有 email**（`username` 3–32 位 `^[A-Za-z0-9_]{3,32}$`，`password` 8–16 位）。
+- **所有 GET 也要带 token**：`content/version`、`content/manifest`、`lookup`、`words`、`lessons*` 均 JWT；仅 auth 4 接口、`/healthz`、`/content/db`、`/content/audio-pron.zip`、`/audio/{kind}/{file}` 公开。
+- **`server_time` 只在 `POST /sync/progress` 响应里**，时钟偏移只能由此校准并持久化。
+- **同步条目键**：`item_type` 只 `word`/`sentence`；word 用 lemma；sentence 用内容指纹 `sha256(归一化 en)[:16]`，**绝不能用自增 sentence id**；`item_id` 需匹配 `^[A-Za-z0-9_-]{1,64}$`。
+- **归一化规则客户端自定并写死单测向量**：`normalizeToken`（对齐服务端）= 小写 + 剥首尾标点；`normalizeSentenceForFingerprint`；`normalizeForEval`（含缩写/数字映射）——避免跨版本漂移。
+- **服务端不托管 ASR/TTS 模型**、无例句音频（`audio_ref` 恒空）；sherpa-onnx AAR 不在官方 Maven Central 原生包，M3-T0 先验证 `libs/` 本地 AAR 或社区包装。
+- **`audio-pron.zip` 内部目录结构需先核对**（`audio/uk/...` 还是 `uk/...`）再解压落盘。
+- **数据源缺口**：go / work / while 等基础词 `/lookup` 返回 `20002`，走内置兜底词典。
+- **MySQL/SQLite 注意**：`content.db` 的 JSON 列（`senses_json` 等）用 kotlinx-serialization 解析，失败按空列表，不崩。
+- 本机无 JDK/SDK/模拟器；验证靠 Docker 构建 + JVM 单测 + 真机手测（APK 输出到 works 提供下载链接）。

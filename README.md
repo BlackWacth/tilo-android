@@ -1,24 +1,28 @@
 # Tilo Android
 
-Tilo Android 客户端：以句子为中心的英语学习 App（Kotlin + Jetpack Compose）。
+Tilo Android 客户端：以句子为中心的英语学习 App（Kotlin + Jetpack Compose + Material3，必须登录，本地缓存优先）。
 
-产品与架构见 [docs/PRD.md](docs/PRD.md)。
+- **总规划（需求 + 设计 + 进度）**：[docs/PLAN.md](docs/PLAN.md)
+- 阶段详细计划（含 TODO list）：[M0](docs/stages/M0.md) · [M1](docs/stages/M1.md) · [M2](docs/stages/M2.md) · [M3](docs/stages/M3.md) · [M4](docs/stages/M4.md) · [M5](docs/stages/M5.md)
+- 服务端变更需求登记：[docs/SERVER_CHANGES.md](docs/SERVER_CHANGES.md)
+- 项目指南与规则：[AGENT.md](AGENT.md)
 
 ## 模块
 
 | 模块 | 职责 |
 |---|---|
-| `app` | 壳工程 + 导航 |
-| `core/model` | DTO + 领域模型（纯 Kotlin，KMP-ready） |
-| `core/data` | Room / 网络 / 内容包管理 |
+| `app` | 壳工程 + 导航 + 登录守卫 |
+| `core/model` | DTO + 领域模型 + 算法（纯 Kotlin） |
+| `core/data` | Room / Ktor / 内容缓存与全量导入 / 音频 / ASR / TTS / 同步 |
 | `core/design` | Material3 主题与通用组件 |
+| `feature/auth` | 登录/注册 |
 | `feature/flow` | 句子流主界面 |
 | `feature/wordcard` | 点词弹卡 |
 | `feature/readaloud` | 跟读录音 + 评测 |
 | `feature/review` | FSRS 复习队列 |
-
-依赖方向：`feature → core`，`core/model` 不依赖 Android。
+| `feature/profile` | 我的/设置/数据与模型管理/关于 |
 
 ## 状态
 
-M1 骨架阶段：PRD 已定，工程结构见 PRD §5，功能模块随里程碑逐步落地。
+- 项目版本：`0.1.0`（见 [VERSION](VERSION)）
+- 阶段：M0–M5 均 ⬜ 未开始；进度见 [docs/PLAN.md](docs/PLAN.md) §0
