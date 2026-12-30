@@ -53,21 +53,21 @@
 
 ```mermaid
 flowchart TB
-    subgraph app[app 壳]
-        NAV[Navigation + 底部三栏<br/>学习 / 复习 / 我的]
+    subgraph app["app 壳"]
+        NAV["Navigation + 底部三栏<br/>学习 / 复习 / 我的"]
     end
-    subgraph feature[feature 层（Compose + ViewModel MVI）]
-        AUTH[feature:auth<br/>登录/注册]
-        FLOW[feature:flow<br/>句子流]
-        CARD[feature:wordcard<br/>词卡 BottomSheet]
-        READ[feature:readaloud<br/>录音+评测+三色]
-        REVIEW[feature:review<br/>FSRS 复习]
-        PROFILE[feature:profile<br/>我的/设置/内容包/账号]
+    subgraph feature["feature 层（Compose + ViewModel MVI）"]
+        AUTH["feature:auth<br/>登录 / 注册"]
+        FLOW["feature:flow<br/>句子流"]
+        CARD["feature:wordcard<br/>词卡 BottomSheet"]
+        READ["feature:readaloud<br/>录音 + 评测 + 三色"]
+        REVIEW["feature:review<br/>FSRS 复习"]
+        PROFILE["feature:profile<br/>我的 / 设置 / 内容包 / 账号"]
     end
-    subgraph core[core 层]
-        MODEL[core:model<br/>纯 Kotlin DTO/领域/算法<br/>无 Android 依赖]
-        DESIGN[core:design<br/>Material3 主题/组件]
-        DATA[core:data<br/>Room(用户进度) · SQLDelight(content.db)<br/>Ktor Client · DataStore · 内容包管理<br/>sherpa-onnx · TTS · 播放器]
+    subgraph core["core 层"]
+        MODEL["core:model<br/>纯 Kotlin DTO / 领域 / 算法<br/>无 Android 依赖"]
+        DESIGN["core:design<br/>Material3 主题 / 组件"]
+        DATA["core:data<br/>Room（用户进度）· SQLDelight（content.db）<br/>Ktor Client · DataStore · 内容包管理<br/>sherpa-onnx · TTS · 播放器"]
     end
     app --> feature --> core
     DATA --> MODEL
@@ -265,15 +265,15 @@ CREATE TABLE sync_state (
 
 ```mermaid
 flowchart TD
-    A[Application 启动] --> B{filesDir/content/content.db 存在?}
-    B -- 否 --> C[从 assets 复制内置 content.db + version.json]
-    B -- 是 --> D[打开 ContentRepository]
+    A["Application 启动"] --> B{"filesDir/content/content.db 存在？"}
+    B -->|否| C["从 assets 复制内置 content.db + version.json"]
+    B -->|是| D["打开 ContentRepository"]
     C --> D
-    D --> E[读 DataStore: 登录态/设置]
-    E --> F{已登录?}
-    F -- 是 --> G[后台触发: 内容版本检查 + 同步 SyncEngine]
-    F -- 否 --> H[跳过网络检查，直接可用]
-    G --> I[进入主界面: 学习/复习/我的]
+    D --> E["读 DataStore：登录态 / 设置"]
+    E --> F{"已登录？"}
+    F -->|是| G["后台触发：内容版本检查 + 同步 SyncEngine"]
+    F -->|否| H["跳过网络检查，直接可用"]
+    G --> I["进入主界面：学习 / 复习 / 我的"]
     H --> I
 ```
 
@@ -327,16 +327,17 @@ suspend fun lookup(rawToken: String): LookupResult {
 
 ```mermaid
 flowchart LR
-    REC[AudioRecord 16k mono PCM16] --> VAD[能量 VAD: 静音自动停 + 最长15s]
-    VAD --> WAV[写 tmp.wav]
-    WAV --> ASR[sherpa-onnx OfflineRecognizer]
-    ASR --> NORM[normalizeForEval: 小写/去标点/缩略词归一]
-    TARGET[目标句 tokens] --> NORM2[同样归一]
-    NORM & NORM2 --> DP[词级 Levenshtein DP + 回溯]
-    DP --> R[每词: 绿 MATCH / 黄 MISSING / 红 WRONG;<br/>extra=多读词]
-    R --> SCORE[score = match / targetTokens × 100]
-    SCORE --> SAVE[写 sentence 记录 + read_scores;<br/>错词入 FSRS 队列]
-    WAV -.评测完即删.-> DEL[删除临时音频]
+    REC["AudioRecord 16k mono PCM16"] --> VAD["能量 VAD：静音自动停 + 最长 15s"]
+    VAD --> WAV["写 tmp.wav"]
+    WAV --> ASR["sherpa-onnx OfflineRecognizer"]
+    ASR --> NORM["normalizeForEval：小写 / 去标点 / 缩略词归一"]
+    TARGET["目标句 tokens"] --> NORM2["同样归一"]
+    NORM --> DP["词级 Levenshtein DP + 回溯"]
+    NORM2 --> DP
+    DP --> R["每词：绿 = MATCH / 黄 = MISSING / 红 = WRONG<br/>extra = 多读词"]
+    R --> SCORE["score = match / targetTokens × 100"]
+    SCORE --> SAVE["写 sentence 记录 + read_scores<br/>错词入 FSRS 队列"]
+    WAV -.->|评测完即删| DEL["删除临时音频"]
 ```
 
 - **对齐算法**（core:model 纯函数，带单测表）：
