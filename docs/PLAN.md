@@ -1,6 +1,6 @@
 # Tilo Android 开发总体规划（需求 + 计划 + 进度）
 
-项目版本：0.1.0（唯一版本源：仓库根 `VERSION` 文件）
+项目版本：0.1.1（唯一版本源：仓库根 `VERSION` 文件）
 更新时间：2026-12-30
 本文档是 tilo-android **唯一的需求、设计与规划主文档**（原 `docs/PRD.md` 已删除，历史见 git）。
 服务端契约唯一依据：`tilo-server/docs/API.md`（Base URL：`https://tilo.sowhat.vip/api/v1`）与 `tilo-server/docs/ERROR_CODES.md`。
@@ -10,14 +10,14 @@
 ## 0. 一页速览
 
 - **产品**：Tilo Android 客户端——以句子为中心的英语学习 App：每屏一句、每个词可点弹卡、跟读评测（读出来说出来）、FSRS 复习；**必须登录**，离线优先（本地缓存 + 可选全量数据包）。
-- **当前状态**：项目版本 `0.1.0`；仅有文档（AGENT/PLAN/各阶段计划/SERVER_CHANGES），**M0 未开始**。服务端 M1–M4 已上线 `https://tilo.sowhat.vip`。
+- **当前状态**：项目版本 `0.1.1`；文档体系已建立，**M0 进行中（1/7）**：原生 Android 工具链（JDK 21 + Android SDK 36 + build-tools 36.1 + Gradle 8.14.9）已部署到 `/vol1/1000/works/tools/android/`，Gradle 多模块骨架待建。服务端 M1–M4 已上线 `https://tilo.sowhat.vip`。
 - **模块**：`app` + `core/{model,data,design}` + `feature/{auth,flow,wordcard,readaloud,review,profile}`。
 
 ### 阶段进度总表
 
 | 阶段 | 交付主题 | 状态 | 进度 | 当前任务 | 详细计划文档 |
 |---|---|---|---|---|---|
-| M0 | 构建与工程基建 | ⬜ 未开始 | 0/7 | — | [stages/M0.md](stages/M0.md) |
+| M0 | 构建与工程基建 | 🔨 进行中 | 1/7 | M0-T1 Gradle 多模块骨架 | [stages/M0.md](stages/M0.md) |
 | M1 | 壳工程 + 强制登录 + 网络层 | ⬜ 未开始 | 0/8 | — | [stages/M1.md](stages/M1.md) |
 | M2 | 本地优先内容层 + 句子流 + 词卡 | ⬜ 未开始 | 0/10 | — | [stages/M2.md](stages/M2.md) |
 | M3 | 跟读录音 + sherpa-onnx + 三色评测 | ⬜ 未开始 | 0/7 | — | [stages/M3.md](stages/M3.md) |
@@ -72,7 +72,7 @@
 | TTS | **系统 `TextToSpeech`（MVP）**；Piper（sherpa-onnx）后置 | 例句朗读端侧生成；单词发音优先本地/网络 mp3 |
 | 音频播放 | media3 ExoPlayer | 短音频播放/打断 |
 | minSdk / targetSdk | minSdk 26（Android 8.0）；compileSdk/targetSdk 取 M0 时最新稳定（≥35） | |
-| 构建 | Docker（本机无 JDK/SDK），缓存落 `/vol1/1000/...` | 见 `docs/BUILD.md`（M0 产出） |
+| 构建 | **原生 Android 工具链（不用 Docker）**：JDK 21 + Android SDK（platform 36 / build-tools 36.1 / platform-tools）+ Gradle 8.14.9，位于 `/vol1/1000/works/tools/android/` | `source /vol1/1000/works/tools/android/env.sh`；项目 `scripts/android-env.sh` / `scripts/android-build.sh`；缓存落 `/vol1` 不占根分区；见 `docs/BUILD.md`（M0 产出） |
 | 版本 | 仓库根 `VERSION` 文件（SemVer） | 每次提交必须提升版本（规则见 `AGENT.md`） |
 | 服务端地址 | 默认 `https://tilo.sowhat.vip/api/v1` | 设置页保留调试地址覆盖 |
 
@@ -453,7 +453,7 @@ sync(accountId):
 
 | 阶段 | 目标交付 | 状态 | 进度 | 当前任务 | 验收要点 | 详细计划 |
 |---|---|---|---|---|---|---|
-| M0 | Gradle 多模块 + Docker 构建链 + 版本基础设施 + 联调地址确认 | ⬜ | 0/7 | — | Docker 内 `:app:assembleDebug` 成功产出 APK，VERSION 接入构建 | [M0.md](stages/M0.md) |
+| M0 | Gradle 多模块 + 原生 Android 工具链（无 Docker） + 版本基础设施 + 联调地址确认 | 🔨 | 1/7 | M0-T1 Gradle 多模块骨架 | `:app:assembleDebug` 成功产出 APK，VERSION 接入构建 | [M0.md](stages/M0.md) |
 | M1 | 主题/导航/登录守卫 + Hilt + Ktor/信封/刷新 + 登录注册 + 我的页骨架 | ⬜ | 0/8 | — | 真机对现网注册登录、重启保持登录、错误提示正确；单测绿 | [M1.md](stages/M1.md) |
 | M2 | Room 内容缓存层 + 本地优先回源 + 全量导入 + 句子流 + 词卡 + 发音/TTS + 设置数据管理 | ⬜ | 0/10 | — | 在线按需与全量离线两条路径都能完整学 1 课并点词发音 | [M2.md](stages/M2.md) |
 | M3 | 录音/VAD + sherpa-onnx ASR + 对齐三色 + 结果落库 | ⬜ | 0/7 | — | 真机 5 句：绿/黄/红准确、分数合理、延迟可接受、模型管理可用 | [M3.md](stages/M3.md) |
@@ -471,8 +471,8 @@ sync(accountId):
 | 纯逻辑单测（JVM） | tokenizer、归一化/指纹、查找决策、对齐算法、分数、FSRS 封装、同步冲突规则 | JUnit / kotlin.test（`core:model` 无 Android 依赖） |
 | 网络单测 | 信封解包、错误码映射、刷新单飞、push 批次、pull 分页 | Ktor `MockEngine` |
 | 数据层单测 | Room DAO、内容仓库回源/缓存、全量导入、冲突应用 | Robolectric + Room inMemory / 临时文件 |
-| 构建验证 | 每次改动：`:app:assembleDebug` + 单测 + lint（Docker） | `scripts/docker-build.sh`（M0 产出） |
-| 端到端联调 | 现网 `https://tilo.sowhat.vip`（或本地 18080 容器） | 手测清单 + curl 模拟第二端 |
+| 构建验证 | 每次改动：`:app:assembleDebug` + 单测 + lint（原生工具链，不用 Docker） | `scripts/android-build.sh`（M0 产出） |
+| 端到端联调 | 现网 `https://tilo.sowhat.vip`（服务端已云端部署，不再本地起 18080 容器） | 手测清单 + 模拟第二端 |
 | 真机手测 | 麦克风/ASR/TTS/权限/UI/下载导入 | 真机装 APK；结果记入阶段文档会话记录 |
 
 - 无 Android 模拟器：算法与数据层靠 JVM 单测，设备相关靠真机手测。
@@ -491,7 +491,7 @@ sync(accountId):
 | 全量导入与并发读取竞争 | 数据不一致 | 导入在事务内完成并校验行数；失败回滚保留旧缓存；`content_meta` 最后更新 |
 | 120MB 音频包下载中断/空间不足 | 更新失败 | 逐文件原子落盘、Range 续传、空间预检、Wi-Fi-only、可取消 |
 | 缓存与回源一致性问题（如词表更新） | 展示旧数据 | 全量导入时整体替换缓存表；`fetched_at` 记录；提供「清除缓存」 |
-| Docker 构建占满根分区（仅剩 ~4.6GB） | 构建/系统异常 | 缓存/输出全落 `/vol1/1000/.../.cache` |
+| 构建缓存/工具链占用系统盘（迁移前根分区仅剩 ~4.6GB） | 构建/系统异常 | 工具链、SDK、Gradle 缓存全落 `/vol1/1000/works/tools/android/`（/vol1 剩 255G），不占 `/` 根分区 |
 | 同步时钟偏差导致 30001 | 无法推送 | `server_time` 校准并持久化；错误记录；服务端 5min 阈值留余 |
 | 离线 token 过期 | 被强制登出无法学习 | 离线不主动登出；仅服务端明确拒绝时才清 token |
 | 数据源缺口（go/work/while 等 20002） | 点词无词卡 | 内置兜底词典 + 「未收录」提示 |
@@ -506,7 +506,7 @@ sync(accountId):
 | `docs/PLAN.md`（本文档） | 唯一需求 + 规划 + 阶段总进度 + 版本记录 |
 | `docs/stages/M0.md` … `M5.md` | 每阶段详细设计 + **TODO list** + 验收 + 会话进度记录（中断续做靠它） |
 | `docs/SERVER_CHANGES.md` | 需要服务端调整/新增功能时的请求登记（固定 5 段格式） |
-| `docs/BUILD.md`（M0 产出） | Docker 构建、缓存路径、APK 产物、联调地址与账号说明 |
+| `docs/BUILD.md`（M0 产出） | 原生 Android 工具链（JDK/SDK/Gradle）、构建命令、缓存路径、APK 产物、联调地址与账号说明 |
 | `tilo-server/docs/API.md`、`ERROR_CODES.md` | 对接契约唯一依据（不在本仓维护） |
 
 - 不再单独维护 `PRD.md`；需求/计划变更直接改 PLAN 与对应阶段文档。
@@ -518,11 +518,12 @@ sync(accountId):
 
 | 版本 | 日期 | 说明 |
 |---|---|---|
-| 0.1.0 | 2026-12-30 | 项目初始：合并原 PRD 进 PLAN；建立阶段计划（M0–M5）+ 文档/版本/服务端变更规则；确认 D1–D13 决策 |
+| 0.1.0 | 2026-12-30 | 项目初始：合并原 PRD 进 PLAN；建立阶段计划（M0–M5）+ 项目规则；确认 D1–D13 决策 |
+| 0.1.1 | 2026-12-30 | 构建方式改为原生 Android 工具链（去 Docker）：部署 JDK 21 / Android SDK 36 / build-tools 36.1 / Gradle 8.14.9 到 `/vol1/1000/works/tools/android/`，新增 `env.sh`、项目 `scripts/android-env.sh`/`scripts/android-build.sh`、`docs/BUILD.md`；M0-T5 完成 |
 
 ---
 
 ## 14. 下一步
 
-1. 从 **M0** 开始（Gradle 多模块 + Docker 构建链 + VERSION 接入 + 联调地址确认）。
+1. 继续 **M0**（已完成原生 Android 工具链部署；下一步 M0-T1 Gradle 多模块骨架 → T2 build-logic → T3 版本目录 → T4 VERSION 接入 → T6 assembleDebug 验证 → T7 BUILD.md 收尾）。
 2. 服务端变更请求见 `docs/SERVER_CHANGES.md`（公开 version 接口，不阻塞 M0–M1）。

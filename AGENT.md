@@ -8,8 +8,8 @@ Tilo Android 客户端：句子流英语学习 App——每屏一句、每个词
 
 ## 当前状态
 
-- 项目版本：`0.1.0`（仓库根 `VERSION` 文件，唯一版本源）
-- 仅有文档与目录骨架：**M0 未开始**；阶段总表/进度见 `docs/PLAN.md` §0/§9
+- 项目版本：`0.1.1`（仓库根 `VERSION` 文件，唯一版本源）
+- 文档 + 空目录骨架；**M0 进行中 1/7**（M0-T5 原生 Android 工具链已部署 `/vol1/1000/works/tools/android/`）；阶段总表/进度见 `docs/PLAN.md` §0/§9
 - 服务端 M1–M4 已上线：Base URL `https://tilo.sowhat.vip/api/v1`；契约见 `tilo-server/docs/API.md`、`tilo-server/docs/ERROR_CODES.md`
 
 ## 文档地图
@@ -19,7 +19,7 @@ Tilo Android 客户端：句子流英语学习 App——每屏一句、每个词
 | `docs/PLAN.md` | **唯一主文档**：需求、技术选型、架构、决策记录、数据/网络/流程设计、阶段总进度表、版本记录 |
 | `docs/stages/M0.md` … `M5.md` | 每阶段详细设计 + **TODO list** + 验收标准 + 会话进度记录（中断续做依据） |
 | `docs/SERVER_CHANGES.md` | 需要服务端调整/新增功能时的请求登记（固定格式，见规则 4） |
-| `docs/BUILD.md` | Docker 构建、缓存路径、APK 产物、联调地址/账号说明（M0 产出） |
+| `docs/BUILD.md` | 原生 Android 工具链（JDK/SDK/Gradle）、构建命令、缓存路径、APK 产物、联调地址/账号说明（M0 产出） |
 | `AGENT.md`（本文） | 项目指南 + 硬性规则 |
 
 > `docs/PRD.md` 已废弃删除，不再维护；需求与计划全部合并进 `docs/PLAN.md`。
@@ -41,10 +41,10 @@ Tilo Android 客户端：句子流英语学习 App——每屏一句、每个词
 5. **方案先行**：架构/选型变更先给「编号决策表 + 推荐方案 + 理由」让用户逐条确认，未确认前不写实现代码（用户偏好「先讨论不落实」）。
 6. **契约唯一依据**：`tilo-server/docs/API.md`（请求规范/信封/接口）与 `ERROR_CODES.md`；与其它文档冲突时以 API.md 为准并同步修正本仓文档。所有需认证的 GET/POST 都带 `Authorization: Bearer <access_token>`；业务分支只看 `error.code`，不依赖 HTTP 状态码。
 7. **产品红线**：无游客、必须登录；内容读取 = 本地缓存优先 → 未命中回源 server → 成功缓存；APK 不内置 `content.db`；设置页提供一次性下载全部数据；跟读评测 100% 端侧、音频不持久保存、不上传；例句朗读用系统 TTS（Piper 后置）。
-8. **构建环境**：本机无 JDK/Android SDK/adb，一律 Docker（命令见 `docs/BUILD.md`，M0 产出）；Gradle/SDK 缓存与构建输出落 `/vol1/1000/works/workspace/tilo/.cache/`，禁止占满根分区；可写容器加 `--user "$(id -u):$(id -g)" -e HOME=/tmp`。
+8. **构建环境（原生，不用 Docker，2026-12-30 已定）**：工具链已部署到 `/vol1/1000/works/tools/android/`（JDK 21 Temurin + Android SDK：platform 36 / build-tools 36.1.0 / platform-tools + Gradle 8.14.9）；每次构建前 `source scripts/android-env.sh`（内部 source 公共 `env.sh`，设置 `JAVA_HOME`/`ANDROID_HOME`/`GRADLE_USER_HOME`）；SDK 与 Gradle 缓存全部落 `/vol1`（`GRADLE_USER_HOME=/vol1/1000/works/tools/android/gradle-home`，项目 `build/` 在 /vol1 仓库内），禁止往 `/` 根分区写；构建命令 `scripts/android-build.sh {assembleDebug|test|clean}`（M0-T1 生成 `./gradlew` 后可用）；`gradle.properties` 限 `-Xmx2g`；详情见 `docs/BUILD.md`（M0 产出）。
 9. **仓库卫生**：不提交 `build/`、`*.db`、`local.properties`、签名 keystore。
 10. **任务收尾 checklist**：
-    1. Docker 构建（`:app:assembleDebug`）+ 单测通过 + 真机/接口实测
+    1. 原生工具链构建（`scripts/android-build.sh assembleDebug`）+ 单测通过 + 真机/接口实测
     2. 阶段文档 TODO 勾选 + 追加会话记录；`docs/PLAN.md` 阶段表/进度更新（✅ 需日期+版本/commit）
     3. 提升 `VERSION` + `docs/PLAN.md` §13 版本记录追加
     4. 需要时更新 `docs/SERVER_CHANGES.md`
@@ -95,4 +95,5 @@ feature/profile/      我的：账号、同步状态、数据/模型管理、设
 - **`audio-pron.zip` 内部目录结构需先核对**（`audio/uk/...` 还是 `uk/...`）再解压落盘。
 - **数据源缺口**：go / work / while 等基础词 `/lookup` 返回 `20002`，走内置兜底词典。
 - **MySQL/SQLite 注意**：`content.db` 的 JSON 列（`senses_json` 等）用 kotlinx-serialization 解析，失败按空列表，不崩。
-- 本机无 JDK/SDK/模拟器；验证靠 Docker 构建 + JVM 单测 + 真机手测（APK 输出到 works 提供下载链接）。
+- 本机无 Android 模拟器、java/gradle/adb 默认不在全局 PATH（`source /vol1/1000/works/tools/android/env.sh` 后可用）；验证靠原生工具链构建 + JVM 单测 + 真机手测（APK 输出到 works 提供下载链接）。
+- **工具链位置**：`/vol1/1000/works/tools/android/`（`jdk-21/`、`sdk/`、`gradle-8.14.9/`、`gradle-home/`、`env.sh`）；构建只用 `scripts/android-build.sh`，**不要再用 Docker**（已废弃）。下载慢时 JDK 用清华镜像（Temurin 21）、Android SDK/Gradle 走 Google/services.gradle 直连（本机实测 0.3–7MB/s）。

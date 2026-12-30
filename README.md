@@ -4,6 +4,7 @@ Tilo Android 客户端：以句子为中心的英语学习 App（Kotlin + Jetpac
 
 - **总规划（需求 + 设计 + 进度）**：[docs/PLAN.md](docs/PLAN.md)
 - 阶段详细计划（含 TODO list）：[M0](docs/stages/M0.md) · [M1](docs/stages/M1.md) · [M2](docs/stages/M2.md) · [M3](docs/stages/M3.md) · [M4](docs/stages/M4.md) · [M5](docs/stages/M5.md)
+- 构建说明（原生工具链）：[docs/BUILD.md](docs/BUILD.md)
 - 服务端变更需求登记：[docs/SERVER_CHANGES.md](docs/SERVER_CHANGES.md)
 - 项目指南与规则：[AGENT.md](AGENT.md)
 
@@ -24,5 +25,5 @@ Tilo Android 客户端：以句子为中心的英语学习 App（Kotlin + Jetpac
 
 ## 状态
 
-- 项目版本：`0.1.0`（见 [VERSION](VERSION)）
-- 阶段：M0–M5 均 ⬜ 未开始；进度见 [docs/PLAN.md](docs/PLAN.md) §0
+- 项目版本：`0.1.1`（见 [VERSION](VERSION)）
+- 阶段：M0 进行中（1/7，原生 Android 工具链已部署 `/vol1/1000/works/tools/android/`）；M1–M5 未开始；进度见 [docs/PLAN.md](docs/PLAN.md) §0
