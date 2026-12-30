@@ -38,7 +38,7 @@
 ### 1.3 阅读代码后发现的契约缺口 / 差异（需决策，见 §10）
 
 1. **游客无法检查内容更新**：`content/version`、`content/manifest`、`lessons` 均要求 JWT，而 `/content/db`、`/audio/*` 是公开的。但 `content.db` 已含 `lessons` 表与 `sentences.lesson_id/lesson_order`，**课程、点词、句子流 100% 可本地离线完成**；只有「版本检查」对游客不可用。方案见 D2/D3。
-2. **登录字段是 `username` 而非 email**：Android PRD §4.4 图里写 `{username, email, password}`，实际 `register/login` 只收 `username`（`^[A-Za-z0-9_]{3,32}$`）+ `password`（8–16），无 email 字段。规划按 API.md 执行。
+2. **登录字段是 `username` 而非 email**：实际 `register/login` 只收 `username`（`^[A-Za-z0-9_]{3,32}$`）+ `password`（8–16），无 email 字段。规划按 API.md 执行；tilo-server PRD §4/§6 与 Android PRD 已按 API.md 修订对齐。
 3. **ASR / TTS 模型没有服务端分发**：sherpa-onnx AAR 与模型需要另找来源（Maven/GitHub release），模型下载地址与校验方式需在 M3 开工前 spike 定案。
 4. **`lesson` 无同步条目**：服务端只接受 `word` / `sentence` 两种 `item_type`；课程进度只能由 sentence 记录派生。
 5. **`server_time` 只在 push 响应里**：`/healthz` 不带时间，客户端时钟校准只能依赖 `POST /sync/progress` 返回的 `server_time`（超前 5min 会被 `30001` 拒）。
@@ -536,7 +536,7 @@ suspend fun sync(accountId): SyncResult {
 | 脏数据被 stale 覆盖造成困惑 | 学习进度丢失感 | UI 提示「已用云端进度覆盖」；Next 版本可加保留最后本地副本日志（MVP 可接受，契约即如此） |
 | 游客无法检查内容更新 | 内容滞后 | 内置首包可玩；已登录才更新；M5 提案服务端公开版本端点或游客引导登录 |
 | 单词音频文件名与词条 ID 对应 | 播放 404 | 统一用 `words.id`（lemma）拼 URL，仅 `[a-z0-9-]`；下载失败回退 TTS |
-| 登录字段 PRD 与 API 不一致（email vs username） | 返工 | 按 API.md 用 username；同步修订 Android PRD 文字与流程图 |
+| 登录字段 PRD 与 API 不一致（email vs username） | 已修订 | 两端 PRD 已按 API.md 改为 username（server PRD §4/§6、Android PRD §4.4） |
 
 ---
 

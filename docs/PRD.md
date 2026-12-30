@@ -23,7 +23,7 @@
 | 本地库 | Room | 离线优先 |
 | 网络 | Ktor Client（或 Retrofit）+ Kotlinx Serialization | 与 content 包下载统一 |
 | ASR/评测 | sherpa-onnx（Android AAR） | 离线、官方 Kotlin API、一个引擎覆盖 ASR + forced alignment |
-| TTS | 预生成音频包优先；端侧 Piper（sherpa-onnx）兜底 | 固定语料质量优先 |
+| TTS | 单词发音用服务端预生成 uk/us 录音；**句子朗读端侧 TTS**（sherpa-onnx，服务端无例句音频） | 单词质量优先；句子可调语速配合跟读评测 |
 | DI | 手动或 Hilt（M2 引入） | 起步从简 |
 | minSdk | 26 (Android 8.0) | 覆盖主流 |
 
@@ -91,15 +91,20 @@ sequenceDiagram
 
     App->>App: 冷启动
     alt 无内容包
-        App->>S: GET /packages/latest
-        S-->>App: {version, manifest_hash}
-        App->>S: 下载 content-v1.zip（Wi-Fi 提示）
-        App->>App: 校验 hash → 解压 → 导入 Room
+        App->>S: GET /api/v1/content/version（Bearer）
+        S-->>App: {version, generated_at, audio:{files,bytes}, packs}
+        App->>S: GET /content/db（无鉴权，Wi-Fi 提示，~9MB）
+        S-->>App: content.db（words/sentences/lemma_index/lessons）
+        App->>App: 校验 manifest db.sha256 → 导入 Room（或直接读只读库）
+        opt 需完全离线发音
+            App->>S: GET /content/audio-pron.zip（无鉴权，~120MB）
+        end
     else 已有包
-        App->>S: GET /packages/latest
-        S-->>App: version 相同 → 跳过
+        App->>S: GET /api/v1/content/version（Bearer）
+        S-->>App: version 相同 → 零下载
+        Note over App,S: 版本变化 → GET /api/v1/content/manifest 按 sha256 只补缺失文件
     end
-    App->>App: 进入今日队列（全离线可用）
+    App->>App: 进入今日队列（内容与课程全离线可用）
 ```
 
 ### 4.3 跟读评测（MVP = 转写对比，进阶 = GOP 音素打分）
@@ -122,9 +127,10 @@ flowchart LR
 
 ### 4.4 认证与同步
 
-- 游客模式：无账号可完整学习，进度存本地
-- 登录后：本地 Room 为准，后台双向同步（last-write-wins + 服务端 updated_at 冲突策略）
-- 注册/登录/刷新 token 流程见 tilo-server PRD §4
+- 登录字段只有 `username`（`^[A-Za-z0-9_]{3,32}$`）+ `password`（8–16），**无 email 字段**（契约以 tilo-server `docs/API.md` §2 为准）
+- 游客模式：可离线学习已导入的内容，进度存本地；内容更新检查（`/content/version`、`/content/manifest`）与进度同步需要登录（JWT）
+- 登录后：本地 Room 为准，后台双向同步——服务端按条 LWW（比较客户端 `updated_at`，超前 >5min 被拒 `30001`）+ 每用户单调 `rev` 游标增量拉取 + tombstone 删除；详见 API.md §5（`POST/GET /api/v1/sync/progress`）
+- 注册/登录/refresh token 流程见 tilo-server PRD §4 与 API.md §2
 
 ## 5. 模块划分
 
@@ -151,8 +157,8 @@ tilo-android/
 - **点词**：`AnnotatedString` + 空格/标点切 token + `detectTapGestures` 按字符偏移定位；token → 小写 → lemma_index → words，三级兜底
 - **离线优先**：句子/词条/音频全在本地；网络仅在内容包更新与进度同步使用
 - **sherpa-onnx 模型文件**：走内容包同一下载通道（首启 Wi-Fi 提示下载，~80MB Whisper small 量级起步）
-- **音频**：例句示范音（预生成，双口音）与跟读录音（本地 wav）分开存储
-- **FSRS**：本地调度用 [fsrs-kotlin] 或移植 ts-fsrs 参数；服务端只存状态快照
+- **音频**：单词发音 `GET /audio/{uk,us}/{word_id}.mp3`（immutable 缓存，按需拉取或设置页整包 `audio-pron.zip`）；例句无音频、端侧 TTS 生成；跟读录音本地 wav 另存
+- **FSRS**：本地调度用 [fsrs-kotlin] 或移植 ts-fsrs 参数；服务端只存状态快照（`word`/`sentence` 两类条目，按条 LWW 同步，见 API.md §5）
 
 ## 7. MVP 范围
 
