@@ -95,5 +95,5 @@ feature/profile/      我的：账号、同步状态、数据/模型管理、设
 - **`audio-pron.zip` 内部目录结构需先核对**（`audio/uk/...` 还是 `uk/...`）再解压落盘。
 - **数据源缺口**：go / work / while 等基础词 `/lookup` 返回 `20002`，走内置兜底词典。
 - **MySQL/SQLite 注意**：`content.db` 的 JSON 列（`senses_json` 等）用 kotlinx-serialization 解析，失败按空列表，不崩。
-- 本机无 Android 模拟器、java/gradle/adb 默认不在全局 PATH（`source /vol1/1000/works/tools/android/env.sh` 后可用）；验证靠原生工具链构建 + JVM 单测 + 真机手测（APK 输出到 works 提供下载链接）。
+- 无 Android 模拟器；`java`/`gradle`/`adb` 已通过 `~/.zshrc`、`~/.bashrc`、`~/.profile` 自动加载工具链（新 shell 直接可用；非交互脚本仍 `source scripts/android-env.sh`）；验证靠原生工具链构建 + JVM 单测 + 真机手测（APK 输出到 works 提供下载链接）。
 - **工具链位置**：`/vol1/1000/works/tools/android/`（`jdk-21/`、`sdk/`、`gradle-8.14.9/`、`gradle-home/`、`env.sh`）；构建只用 `scripts/android-build.sh`，**不要再用 Docker**（已废弃）。下载慢时 JDK 用清华镜像（Temurin 21）、Android SDK/Gradle 走 Google/services.gradle 直连（本机实测 0.3–7MB/s）。

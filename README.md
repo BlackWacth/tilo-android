@@ -25,5 +25,5 @@ Tilo Android 客户端：以句子为中心的英语学习 App（Kotlin + Jetpac
 
 ## 状态
 
-- 项目版本：`0.1.1`（见 [VERSION](VERSION)）
+- 项目版本：`0.1.2`（见 [VERSION](VERSION)）
 - 阶段：M0 进行中（1/7，原生 Android 工具链已部署 `/vol1/1000/works/tools/android/`）；M1–M5 未开始；进度见 [docs/PLAN.md](docs/PLAN.md) §0

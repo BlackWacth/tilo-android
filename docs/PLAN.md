@@ -1,6 +1,6 @@
 # Tilo Android 开发总体规划（需求 + 计划 + 进度）
 
-项目版本：0.1.1（唯一版本源：仓库根 `VERSION` 文件）
+项目版本：0.1.2（唯一版本源：仓库根 `VERSION` 文件）
 更新时间：2026-12-30
 本文档是 tilo-android **唯一的需求、设计与规划主文档**（原 `docs/PRD.md` 已删除，历史见 git）。
 服务端契约唯一依据：`tilo-server/docs/API.md`（Base URL：`https://tilo.sowhat.vip/api/v1`）与 `tilo-server/docs/ERROR_CODES.md`。
@@ -10,7 +10,7 @@
 ## 0. 一页速览
 
 - **产品**：Tilo Android 客户端——以句子为中心的英语学习 App：每屏一句、每个词可点弹卡、跟读评测（读出来说出来）、FSRS 复习；**必须登录**，离线优先（本地缓存 + 可选全量数据包）。
-- **当前状态**：项目版本 `0.1.1`；文档体系已建立，**M0 进行中（1/7）**：原生 Android 工具链（JDK 21 + Android SDK 36 + build-tools 36.1 + Gradle 8.14.9）已部署到 `/vol1/1000/works/tools/android/`，Gradle 多模块骨架待建。服务端 M1–M4 已上线 `https://tilo.sowhat.vip`。
+- **当前状态**：项目版本 `0.1.2`；文档体系已建立，**M0 进行中（1/7）**：原生 Android 工具链（JDK 21 + Android SDK 36 + build-tools 36.1 + Gradle 8.14.9）已部署到 `/vol1/1000/works/tools/android/`，Gradle 多模块骨架待建。服务端 M1–M4 已上线 `https://tilo.sowhat.vip`。
 - **模块**：`app` + `core/{model,data,design}` + `feature/{auth,flow,wordcard,readaloud,review,profile}`。
 
 ### 阶段进度总表
@@ -520,6 +520,7 @@ sync(accountId):
 |---|---|---|
 | 0.1.0 | 2026-12-30 | 项目初始：合并原 PRD 进 PLAN；建立阶段计划（M0–M5）+ 项目规则；确认 D1–D13 决策 |
 | 0.1.1 | 2026-12-30 | 构建方式改为原生 Android 工具链（去 Docker）：部署 JDK 21 / Android SDK 36 / build-tools 36.1 / Gradle 8.14.9 到 `/vol1/1000/works/tools/android/`，新增 `env.sh`、项目 `scripts/android-env.sh`/`scripts/android-build.sh`、`docs/BUILD.md`；M0-T5 完成 |
+| 0.1.2 | 2026-12-30 | 把工具链 env 接入 Hunter 用户 shell（`~/.zshrc`/`~/.bashrc`/`~/.profile` 自动 source `env.sh`），新 shell 直接可用 java/gradle/adb；同步更新 BUILD.md/AGENT/M0 记录 |
 
 ---
 

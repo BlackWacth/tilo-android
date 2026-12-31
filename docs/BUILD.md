@@ -19,7 +19,7 @@
 环境入口：`/vol1/1000/works/tools/android/env.sh`，导出：
 `ANDROID_TOOLCHAIN_HOME`、`JAVA_HOME`、`ANDROID_HOME`、`ANDROID_SDK_ROOT`、`GRADLE_USER_HOME` 以及 JDK/Gradle/platform-tools/cmdline-tools 的 `PATH`。
 
-> `java` / `gradle` / `adb` / `sdkmanager` 默认不在全局 PATH，**每次构建前需 source**。
+> 已在 `~/.zshrc`、`~/.bashrc`、`~/.profile` 末尾自动 source `env.sh`：新开的交互/登录 shell 直接可用 `java` / `gradle` / `adb` / `sdkmanager`（验证：`zsh -lic 'java -version'` 与 `bash -lc 'gradle --version'` 均通过）；非交互脚本仍建议显式 `source scripts/android-env.sh`。
 
 ## 2. 快速开始（工程骨架建好后）
 
