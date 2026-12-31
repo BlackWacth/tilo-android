@@ -1,6 +1,6 @@
 # Tilo Android 开发总体规划（需求 + 计划 + 进度）
 
-项目版本：0.1.2（唯一版本源：仓库根 `VERSION` 文件）
+项目版本：0.2.0（唯一版本源：仓库根 `VERSION` 文件）
 更新时间：2026-12-30
 本文档是 tilo-android **唯一的需求、设计与规划主文档**（原 `docs/PRD.md` 已删除，历史见 git）。
 服务端契约唯一依据：`tilo-server/docs/API.md`（Base URL：`https://tilo.sowhat.vip/api/v1`）与 `tilo-server/docs/ERROR_CODES.md`。
@@ -10,14 +10,14 @@
 ## 0. 一页速览
 
 - **产品**：Tilo Android 客户端——以句子为中心的英语学习 App：每屏一句、每个词可点弹卡、跟读评测（读出来说出来）、FSRS 复习；**必须登录**，离线优先（本地缓存 + 可选全量数据包）。
-- **当前状态**：项目版本 `0.1.2`；文档体系已建立，**M0 进行中（1/7）**：原生 Android 工具链（JDK 21 + Android SDK 36 + build-tools 36.1 + Gradle 8.14.9）已部署到 `/vol1/1000/works/tools/android/`，Gradle 多模块骨架待建。服务端 M1–M4 已上线 `https://tilo.sowhat.vip`。
+- **当前状态**：项目版本 `0.2.0`；**M0 ✅ 完成（7/7）**：原生 Android 工具链 + 10 模块 Gradle 骨架（AGP 8.13.2 / Kotlin 2.5.0 / Gradle 8.14.9 / compileSdk 36）+ build-logic 约定插件 + VERSION 接入；`:app:assembleDebug` 已产出 APK。下一步 **M1**。服务端 M1–M4 已上线 `https://tilo.sowhat.vip`。
 - **模块**：`app` + `core/{model,data,design}` + `feature/{auth,flow,wordcard,readaloud,review,profile}`。
 
 ### 阶段进度总表
 
 | 阶段 | 交付主题 | 状态 | 进度 | 当前任务 | 详细计划文档 |
 |---|---|---|---|---|---|
-| M0 | 构建与工程基建 | 🔨 进行中 | 1/7 | M0-T1 Gradle 多模块骨架 | [stages/M0.md](stages/M0.md) |
+| M0 | 构建与工程基建 | ✅ 完成（2026-12-31，v0.2.0） | 7/7 | — | [stages/M0.md](stages/M0.md) |
 | M1 | 壳工程 + 强制登录 + 网络层 | ⬜ 未开始 | 0/8 | — | [stages/M1.md](stages/M1.md) |
 | M2 | 本地优先内容层 + 句子流 + 词卡 | ⬜ 未开始 | 0/10 | — | [stages/M2.md](stages/M2.md) |
 | M3 | 跟读录音 + sherpa-onnx + 三色评测 | ⬜ 未开始 | 0/7 | — | [stages/M3.md](stages/M3.md) |
@@ -453,7 +453,7 @@ sync(accountId):
 
 | 阶段 | 目标交付 | 状态 | 进度 | 当前任务 | 验收要点 | 详细计划 |
 |---|---|---|---|---|---|---|
-| M0 | Gradle 多模块 + 原生 Android 工具链（无 Docker） + 版本基础设施 + 联调地址确认 | 🔨 | 1/7 | M0-T1 Gradle 多模块骨架 | `:app:assembleDebug` 成功产出 APK，VERSION 接入构建 | [M0.md](stages/M0.md) |
+| M0 | Gradle 多模块 + 原生 Android 工具链（无 Docker） + 版本基础设施 + 联调地址确认 | ✅ | 7/7 | — | `:app:assembleDebug` 成功产出 APK（11.1MB, v0.2.0/200），test/lint 通过 | [M0.md](stages/M0.md) |
 | M1 | 主题/导航/登录守卫 + Hilt + Ktor/信封/刷新 + 登录注册 + 我的页骨架 | ⬜ | 0/8 | — | 真机对现网注册登录、重启保持登录、错误提示正确；单测绿 | [M1.md](stages/M1.md) |
 | M2 | Room 内容缓存层 + 本地优先回源 + 全量导入 + 句子流 + 词卡 + 发音/TTS + 设置数据管理 | ⬜ | 0/10 | — | 在线按需与全量离线两条路径都能完整学 1 课并点词发音 | [M2.md](stages/M2.md) |
 | M3 | 录音/VAD + sherpa-onnx ASR + 对齐三色 + 结果落库 | ⬜ | 0/7 | — | 真机 5 句：绿/黄/红准确、分数合理、延迟可接受、模型管理可用 | [M3.md](stages/M3.md) |
@@ -521,10 +521,11 @@ sync(accountId):
 | 0.1.0 | 2026-12-30 | 项目初始：合并原 PRD 进 PLAN；建立阶段计划（M0–M5）+ 项目规则；确认 D1–D13 决策 |
 | 0.1.1 | 2026-12-30 | 构建方式改为原生 Android 工具链（去 Docker）：部署 JDK 21 / Android SDK 36 / build-tools 36.1 / Gradle 8.14.9 到 `/vol1/1000/works/tools/android/`，新增 `env.sh`、项目 `scripts/android-env.sh`/`scripts/android-build.sh`、`docs/BUILD.md`；M0-T5 完成 |
 | 0.1.2 | 2026-12-30 | 把工具链 env 接入 Hunter 用户 shell（`~/.zshrc`/`~/.bashrc`/`~/.profile` 自动 source `env.sh`），新 shell 直接可用 java/gradle/adb；同步更新 BUILD.md/AGENT/M0 记录 |
+| 0.2.0 | 2026-12-31 | **M0 完成（MINOR）**：10 模块 Gradle 骨架 + build-logic 约定插件（tilo.android.app / tilo.android.library / tilo.pure.kotlin / tilo.compose）+ 版本目录（AGP 8.13.2 / Kotlin 2.5.0 / Compose BOM 2025.12.00 等）+ VERSION 接入；`:app:assembleDebug` 成功（APK 11,090,367B，sha256 f95194e5…，versionName 0.2.0/200），`:core:model:test` 通过，`lint` 通过；BUILD.md 补全 |
 
 ---
 
 ## 14. 下一步
 
-1. 继续 **M0**（已完成原生 Android 工具链部署；下一步 M0-T1 Gradle 多模块骨架 → T2 build-logic → T3 版本目录 → T4 VERSION 接入 → T6 assembleDebug 验证 → T7 BUILD.md 收尾）。
+1. 进入 **M1**（主题/导航/登录守卫 + Hilt + Ktor/信封/刷新 + 登录注册 + 我的页骨架），详见 `docs/stages/M1.md`。
 2. 服务端变更请求见 `docs/SERVER_CHANGES.md`（公开 version 接口，不阻塞 M0–M1）。

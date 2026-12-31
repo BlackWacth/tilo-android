@@ -1,0 +1,69 @@
+[versions]
+agp = "8.13.2"
+kotlin = "2.5.0"
+composeBom = "2025.12.00"
+activityCompose = "1.11.0"
+material3 = "1.4.0"
+coreKtx = "1.17.0"
+lifecycle = "2.9.4"
+hilt = "2.57.2"
+hiltNavigationCompose = "1.3.0"
+ktor = "3.6.3"
+kotlinxSerialization = "1.13.0"
+coroutines = "1.11.0"
+room = "2.7.2"
+datastore = "1.1.7"
+media3 = "1.8.0"
+robolectric = "4.18.1"
+junit = "4.13.2"
+
+[libraries]
+# 构建插件（build-logic 使用）
+androidGradlePlugin = { module = "com.android.tools.build:gradle", version.ref = "agp" }
+kotlinGradlePlugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
+kotlinComposePlugin = { module = "org.jetbrains.kotlin:compose-compiler-gradle-plugin", version.ref = "kotlin" }
+
+# UI / Compose
+composeBom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
+material3 = { module = "androidx.compose.material3:material3", version.ref = "material3" }
+activityCompose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
+coreKtx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
+lifecycleRuntimeCompose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
+
+# DI（M1 引入）
+hiltAndroid = { module = "com.google.dagger:hilt-android", version.ref = "hilt" }
+hiltCompiler = { module = "com.google.dagger:hilt-compiler", version.ref = "hilt" }
+hiltNavigationCompose = { module = "androidx.hilt:hilt-navigation-compose", version.ref = "hiltNavigationCompose" }
+
+# 网络 / 序列化
+ktorCore = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
+ktorOkhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "ktor" }
+ktorContentNegotiation = { module = "io.ktor:ktor-client-content-negotiation", version.ref = "ktor" }
+ktorSerializationJson = { module = "io.ktor:ktor-serialization-kotlinx-json", version.ref = "ktor" }
+kotlinxSerializationJson = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
+coroutinesAndroid = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
+
+# 持久化
+roomRuntime = { module = "androidx.room:room-runtime", version.ref = "room" }
+roomKtx = { module = "androidx.room:room-ktx", version.ref = "room" }
+roomCompiler = { module = "androidx.room:room-compiler", version.ref = "room" }
+datastorePreferences = { module = "androidx.datastore:datastore-preferences", version.ref = "datastore" }
+
+# 音频（M2 起）
+media3Exoplayer = { module = "androidx.media3:media3-exoplayer", version.ref = "media3" }
+
+# 测试
+junit = { module = "junit:junit", version.ref = "junit" }
+kotlinTest = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
+robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
+
+# sherpa-onnx：不在 Maven Central 原生包，M3-T0 spike 后以本地 AAR 放 libs/ 并锁版本（暂不设坐标）
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+android-library = { id = "com.android.library", version.ref = "agp" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }

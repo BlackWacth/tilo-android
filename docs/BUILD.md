@@ -1,6 +1,6 @@
 # 构建说明（Tilo Android · 原生工具链，不用 Docker）
 
-> M0 产出文档（M0-T7）。工具链已部署（2026-12-30）；工程骨架（M0-T1/T2）完成后本节命令即最终可用。
+> M0 产出文档（M0-T7，2026-12-31 补全）。工具链 2026-12-30 已部署，工程骨架 2026-12-31 完成；以下命令均已实测可用。
 
 ## 1. 工具链位置与版本（已部署，无需重复安装）
 
@@ -21,7 +21,7 @@
 
 > 已在 `~/.zshrc`、`~/.bashrc`、`~/.profile` 末尾自动 source `env.sh`：新开的交互/登录 shell 直接可用 `java` / `gradle` / `adb` / `sdkmanager`（验证：`zsh -lic 'java -version'` 与 `bash -lc 'gradle --version'` 均通过）；非交互脚本仍建议显式 `source scripts/android-env.sh`。
 
-## 2. 快速开始（工程骨架建好后）
+## 2. 快速开始（已可用）
 
 ```bash
 cd /vol1/1000/works/workspace/tilo/tilo-android
@@ -46,7 +46,11 @@ aapt2 version                 # 2.20-14042983
 
 ## 3. 版本与兼容约束（M0 已实测）
 
-- **AGP 8.13.2 + Gradle 8.14.9 + JDK 21 + compileSdk 36** 已用空工程（`/vol1/1000/works/tools/android/smoke`）跑通 `:app:assembleDebug`。
+- **AGP 8.13.2 + Gradle 8.14.9 + JDK 21 + compileSdk 36** 已在仓库工程（10 模块 + Compose）与空工程（`/vol1/1000/works/tools/android/smoke`）跑通 `:app:assembleDebug`。
+- 当前锁定版本（`gradle/libs.versions.toml`）：Kotlin `2.5.0`、AGP `8.13.2`、Gradle `8.14.9`、Compose BOM `2025.12.00`、material3 `1.4.0`、activity-compose `1.11.0`、core-ktx `1.17.0`、lifecycle `2.9.4`、Hilt `2.57.2`、Ktor `3.6.3`、Room `2.7.2`、DataStore `1.1.7`、media3 `1.8.0`、JUnit `4.13.2`、Robolectric `4.18.1`。
+- ⚠️ 不要直接升级到 2026 最新 AndroidX（core-ktx 1.20 / activity 1.13 / compose BOM 2026.x）：它们要求 compileSdk 37 + AGP 9.1+，超出 AGP 8.13.2 的 compileSdk 36 上限。
+- 约定插件（`build-logic`）：`tilo.android.app`、`tilo.android.library`、`tilo.pure.kotlin`，以及按需开启 Compose 的 `tilo.compose`（当前 `app`、`core:design` 已 apply）。
+- `settings.gradle.kts` / `build-logic/settings.gradle.kts` 已置阿里云 Maven 镜像优先，回落后再走 google()/mavenCentral()。
 - AGP 8.13.x 最低要求 Gradle 8.13；Gradle 9.x 需 AGP 9.x（本项目 M0 采用 AGP 8.13.x 线）。
 - `compileSdk/targetSdk = 36`，`minSdk = 26`，Java/Kotlin 字节码目标 17（JDK 21 编译）。
 - `gradle.properties` 建议：`org.gradle.jvmargs=-Xmx2g -Dfile.encoding=UTF-8`（机器 4 核 15G 内存，构建时还有其它服务）。
@@ -107,3 +111,15 @@ sdkmanager --install "platform-tools" "platforms;android-36" "build-tools;36.1.0
   - 产物：`/vol1/1000/works/tools/android/smoke/app/build/outputs/apk/debug/app-debug.apk`
   - 大小：6,601 bytes；sha256：`37cb6cbdff85f1144a36fcc4e2590a49016dceb3a94383a693be5dd4194ec510`
   - 说明：AGP 8.13.2 默认会去装 build-tools 35.0.0（本机到 dl.google.com 波动大且当前只需 36.1.0），已在 smoke 的 `app/build.gradle.kts` 显式 `buildToolsVersion = "36.1.0"` 规避；M0-T2 的约定插件需同样固定 `buildToolsVersion = "36.1.0"`。
+
+### 8.1 仓库工程构建记录（M0 完成，2026-12-31）
+
+- 命令：`scripts/android-build.sh assembleDebug`（等价 `./gradlew :app:assembleDebug`）
+- 结果：`BUILD SUCCESSFUL`（首次全量约 2m 4s；版本号变更后增量约 4.5s；203 tasks）
+- APK：`app/build/outputs/apk/debug/app-debug.apk`
+  - 大小：11,090,367 bytes
+  - sha256：`f95194e56194e4368109de7e5ec1ef36b836dcb5ec5d444188416bff149b85e1`
+  - 版本（aapt2 dump badging）：`package name='vip.sowhat.tilo' versionCode='200' versionName='0.2.0'`，compileSdk 36 / targetSdk 36 / minSdk 26
+- 单测：`scripts/android-build.sh test` → `BUILD SUCCESSFUL`，`:core:model:test` 1 tests / 0 failures / 0 errors
+- Lint：`scripts/android-build.sh lint` → `BUILD SUCCESSFUL in 52s`（rc=0）
+- 说明：APK 未提交（`build/` 已 gitignore）；aapt2 位于 `sdk/build-tools/36.1.0/aapt2`（不在 PATH）。
