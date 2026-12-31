@@ -8,8 +8,8 @@ Tilo Android 客户端：句子流英语学习 App——每屏一句、每个词
 
 ## 当前状态
 
-- 项目版本：`0.2.0`（仓库根 `VERSION` 文件，唯一版本源）
-- **M0 ✅ 完成（7/7，v0.2.0）**：原生工具链 `/vol1/1000/works/tools/android/` + 10 模块 Gradle 骨架（AGP 8.13.2 / Kotlin 2.5.0 / Gradle 8.14.9 / compileSdk 36）+ build-logic 约定插件 + VERSION 接入；下一步 **M1**。阶段总表/进度见 `docs/PLAN.md` §0/§9
+- 项目版本：`0.3.0`（仓库根 `VERSION` 文件，唯一版本源）
+- **M0 ✅ 完成（7/7）**：原生工具链 `/vol1/1000/works/tools/android/` + 10 模块 Gradle 骨架 + build-logic 约定插件 + VERSION 接入；构建链已升级到 **AGP 9.5.3 / Gradle 9.9.4 / Kotlin 2.5.0（内置 Kotlin）/ compileSdk 37.2 / targetSdk 37**，支持 JDK 17–25（JDK 21、JDK 25 均构建通过）；下一步 **M1**。阶段总表/进度见 `docs/PLAN.md` §0/§9
 - 服务端 M1–M4 已上线：Base URL `https://tilo.sowhat.vip/api/v1`；契约见 `tilo-server/docs/API.md`、`tilo-server/docs/ERROR_CODES.md`
 
 ## 文档地图
@@ -42,10 +42,12 @@ Tilo Android 客户端：句子流英语学习 App——每屏一句、每个词
 5. **方案先行**：架构/选型变更先给「编号决策表 + 推荐方案 + 理由」让用户逐条确认，未确认前不写实现代码（用户偏好「先讨论不落实」）。
 6. **契约唯一依据**：`tilo-server/docs/API.md`（请求规范/信封/接口）与 `ERROR_CODES.md`；与其它文档冲突时以 API.md 为准并同步修正本仓文档。所有需认证的 GET/POST 都带 `Authorization: Bearer <access_token>`；业务分支只看 `error.code`，不依赖 HTTP 状态码。
 7. **产品红线**：无游客、必须登录；内容读取 = 本地缓存优先 → 未命中回源 server → 成功缓存；APK 不内置 `content.db`；设置页提供一次性下载全部数据；跟读评测 100% 端侧、音频不持久保存、不上传；例句朗读用系统 TTS（Piper 后置）。
-8. **构建环境（原生，不用 Docker，2026-12-30 已定）**：工具链已部署到 `/vol1/1000/works/tools/android/`（JDK 21 Temurin + Android SDK：platform 36 / build-tools 36.1.0 / platform-tools + Gradle 8.14.9）；交互 shell 已自动 source `env.sh`（`~/.zshrc`/`~/.bashrc`/`~/.profile`），非交互脚本先 `source scripts/android-env.sh`；SDK 与 Gradle 缓存全部落 `/vol1`（`GRADLE_USER_HOME=/vol1/1000/works/tools/android/gradle-home`，项目 `build/` 在 /vol1 仓库内），禁止往 `/` 根分区写；构建命令 `scripts/android-build.sh {assembleDebug|test|lint|clean}`（仓库已有 `./gradlew`）；`gradle.properties` 限 `-Xmx2g`；详情见 `docs/BUILD.md`。
-   - **约定插件**（`build-logic`）：`tilo.android.app` / `tilo.android.library` / `tilo.pure.kotlin` / `tilo.compose`；需要 Compose 的 Android 模块必须额外 `id("tilo.compose")`（否则 Compose 编译器报 runtime 不在 classpath）。
-   - **版本天花板**：AGP 8.13.2 最高支持 compileSdk 36；AndroidX 2026 最新版（core-ktx 1.20 / activity 1.13 / Compose BOM 2026.x）要求 AGP 9.1+，已在 `libs.versions.toml` 锁 2025 系版本；升级需整套 AGP 9 + Gradle 9 + compileSdk 37。
-   - **Maven 镜像**：`settings.gradle.kts` 与 `build-logic/settings.gradle.kts` 已把阿里云镜像放最前（dl.google.com 直连 0.3–7MB/s，镜像可达 ~9MB/s）。
+8. **构建环境（原生，不用 Docker）**：工具链在 `/vol1/1000/works/tools/android/`（JDK 21 Temurin 默认 + JDK 25 供验证；Android SDK：platform 37.2 / build-tools 37.0.0 / platform-tools；Gradle 9.9.4）。交互 shell 自动 source `env.sh`（`~/.zshrc`/`~/.bashrc`/`~/.profile`），非交互脚本先 `source scripts/android-env.sh`；缓存全落 `/vol1`（`GRADLE_USER_HOME=/vol1/1000/works/tools/android/gradle-home`，项目 `build/` 在 /vol1），禁止写 `/`；构建命令 `scripts/android-build.sh {assembleDebug|test|lint|clean}`；`gradle.properties` 限 `-Xmx2g`；详情见 `docs/BUILD.md`。
+   - **工具链版本**：Gradle 9.9.4 / AGP 9.5.3（最低 Gradle 9.6，max API 37）/ Kotlin 2.5.0（**AGP 9 内置 Kotlin**；不再 apply `org.jetbrains.kotlin.android`，KGP 2.5.0 由根 `buildscript` classpath 强制，与 Compose 插件 2.5.0 对齐）/ compileSdk 37.2（`compileSdk = 37` + `compileSdkMinor = 2`）/ targetSdk 37 / minSdk 26 / buildTools 37.0.0 / Java 字节码 17。**支持 JDK 17–25**（Gradle 9.9.4 支持 Java 25；旧 Gradle 8.14.9 在 Java 25 下会报 “cannot compile Kotlin DSL scripts on Java 25”）。
+   - **约定插件**（`build-logic`）：`tilo.android.app` / `tilo.android.library` / `tilo.pure.kotlin` / `tilo.compose`（需要 Compose 的 Android 模块必须额外 `id("tilo.compose")`）。
+   - **AGP 9 新 DSL**：`BaseExtension` 已移除，约定插件改用 `ApplicationExtension` / `LibraryExtension`；`LibraryExtension.defaultConfig` 无 `targetSdk`；`compileSdk` 用属性 + `compileSdkMinor`（或 `compileSdk { version = release(37) { minorApiLevel = 2 } }`）。
+   - **AndroidX 版本**：已升级到 2026 最新稳定（Compose BOM 2026.12.00 / material3 1.5.0 / core-ktx 1.20.0 / activity 1.13.1 / lifecycle 2.11.1 / Hilt 2.61 / Room 2.8.5 / DataStore 1.3.0 / media3 1.11.2）；它们要求 compileSdk ≥37.1，因此必须是 37.2。
+   - **Maven 镜像**：`settings.gradle.kts` 与 `build-logic/settings.gradle.kts`、根 `buildscript` 均把阿里云镜像放最前；Gradle 分发包直连很慢时用 `https://repo.huaweicloud.com/gradle/gradle-<ver>-bin.zip`；Android SDK 平台包可用 `https://mirrors.cloud.tencent.com/AndroidSDK/<pkg>.zip` 手动下载解压（需补 `package.xml`，可从同版本系列复制改字段）。
 9. **仓库卫生**：不提交 `build/`、`*.db`、`local.properties`、签名 keystore。
 10. **任务收尾 checklist**：
     1. 原生工具链构建（`scripts/android-build.sh assembleDebug`）+ 单测通过 + 真机/接口实测
@@ -101,4 +103,4 @@ feature/profile/      我的：账号、同步状态、数据/模型管理、设
 - **MySQL/SQLite 注意**：`content.db` 的 JSON 列（`senses_json` 等）用 kotlinx-serialization 解析，失败按空列表，不崩。
 - 无 Android 模拟器；`java`/`gradle`/`adb` 已通过 `~/.zshrc`、`~/.bashrc`、`~/.profile` 自动加载工具链（新 shell 直接可用；非交互脚本仍 `source scripts/android-env.sh`）；验证靠原生工具链构建 + JVM 单测 + 真机手测（APK 输出到 works 提供下载链接）。
 - **工具链位置**：`/vol1/1000/works/tools/android/`（`jdk-21/`、`sdk/`、`gradle-8.14.9/`、`gradle-home/`、`env.sh`）；构建只用 `scripts/android-build.sh`，**不要再用 Docker**（已废弃）。下载慢时 JDK 用清华镜像（Temurin 21），Maven 依赖已走阿里云镜像。
-- **M0 构建坑**：①`gradle-wrapper.properties` 用 Gradle 8.14.9；②pure Kotlin 模块要同时设 Java compatibility 17（否则 compileJava 21 vs compileKotlin 17 报错）；③Compose 模块单独 `tilo.compose`；④`aapt2` 不在 PATH（在 `sdk/build-tools/36.1.0/aapt2`），验证 APK 版本用全路径。
+- **构建坑**：①pure Kotlin 模块要同时设 Java compatibility 17（否则 compileJava 21 vs compileKotlin 17 报错）；②Compose 模块单独 `tilo.compose`；③`aapt2` 不在 PATH（在 `sdk/build-tools/37.0.0/aapt2`），验证 APK 版本用全路径；④AGP 9 内置 Kotlin 的默认 KGP 较旧，需 buildscript 强制 KGP 2.5.0；⑤AGP 9 新 DSL `BaseExtension` 已删；⑥AGP 9 会自动安装缺失的 SDK platform（dl.google.com 慢时卡住）——手动解压 platform 后必须放 `package.xml` 才会被识别，否则会装到 `android-37.2-2`；⑦Gradle wrapper 分发包从 Huawei 镜像下载更快。

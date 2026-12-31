@@ -1,6 +1,6 @@
 # Tilo Android 开发总体规划（需求 + 计划 + 进度）
 
-项目版本：0.2.0（唯一版本源：仓库根 `VERSION` 文件）
+项目版本：0.3.0（唯一版本源：仓库根 `VERSION` 文件）
 更新时间：2026-12-30
 本文档是 tilo-android **唯一的需求、设计与规划主文档**（原 `docs/PRD.md` 已删除，历史见 git）。
 服务端契约唯一依据：`tilo-server/docs/API.md`（Base URL：`https://tilo.sowhat.vip/api/v1`）与 `tilo-server/docs/ERROR_CODES.md`。
@@ -10,7 +10,7 @@
 ## 0. 一页速览
 
 - **产品**：Tilo Android 客户端——以句子为中心的英语学习 App：每屏一句、每个词可点弹卡、跟读评测（读出来说出来）、FSRS 复习；**必须登录**，离线优先（本地缓存 + 可选全量数据包）。
-- **当前状态**：项目版本 `0.2.0`；**M0 ✅ 完成（7/7）**：原生 Android 工具链 + 10 模块 Gradle 骨架（AGP 8.13.2 / Kotlin 2.5.0 / Gradle 8.14.9 / compileSdk 36）+ build-logic 约定插件 + VERSION 接入；`:app:assembleDebug` 已产出 APK。下一步 **M1**。服务端 M1–M4 已上线 `https://tilo.sowhat.vip`。
+- **当前状态**：项目版本 `0.3.0`；**M0 ✅ 完成（7/7）**：原生 Android 工具链 + 10 模块 Gradle 骨架 + build-logic 约定插件 + VERSION 接入；构建链已升级到 **AGP 9.5.3 / Gradle 9.9.4 / Kotlin 2.5.0（内置 Kotlin）/ compileSdk 37.2 / targetSdk 37**，支持 **JDK 17–25**（JDK 21 与 JDK 25 实测构建通过）。下一步 **M1**。服务端 M1–M4 已上线 `https://tilo.sowhat.vip`。
 - **模块**：`app` + `core/{model,data,design}` + `feature/{auth,flow,wordcard,readaloud,review,profile}`。
 
 ### 阶段进度总表
@@ -71,8 +71,8 @@
 | ASR | sherpa-onnx（Android AAR） | 离线识别；模型与来源 M3 spike 定案 |
 | TTS | **系统 `TextToSpeech`（MVP）**；Piper（sherpa-onnx）后置 | 例句朗读端侧生成；单词发音优先本地/网络 mp3 |
 | 音频播放 | media3 ExoPlayer | 短音频播放/打断 |
-| minSdk / targetSdk | minSdk 26（Android 8.0）；compileSdk/targetSdk 取 M0 时最新稳定（≥35） | |
-| 构建 | **原生 Android 工具链（不用 Docker）**：JDK 21 + Android SDK（platform 36 / build-tools 36.1 / platform-tools）+ Gradle 8.14.9，位于 `/vol1/1000/works/tools/android/` | `source /vol1/1000/works/tools/android/env.sh`；项目 `scripts/android-env.sh` / `scripts/android-build.sh`；缓存落 `/vol1` 不占根分区；见 `docs/BUILD.md`（M0 产出） |
+| minSdk / targetSdk | minSdk 26（Android 8.0）；compileSdk 37.2（`compileSdk = 37` + `compileSdkMinor = 2`）/ targetSdk 37 | 需 AGP 9.5.x（max API 37）+ Gradle ≥9.6 |
+| 构建 | **原生 Android 工具链（不用 Docker）**：JDK 21（另有 JDK 25 可验证）+ Android SDK（platform 37.2 / build-tools 37.0.0 / platform-tools）+ Gradle 9.9.4 + AGP 9.5.3（内置 Kotlin）+ compileSdk 37.2 / targetSdk 37，位于 `/vol1/1000/works/tools/android/` | `source /vol1/1000/works/tools/android/env.sh`；项目 `scripts/android-env.sh` / `scripts/android-build.sh`；缓存落 `/vol1` 不占根分区；JDK 17–25 均可构建（Gradle 9.9.4 支持 Java 25）；见 `docs/BUILD.md` |
 | 版本 | 仓库根 `VERSION` 文件（SemVer） | 每次提交必须提升版本（规则见 `AGENT.md`） |
 | 服务端地址 | 默认 `https://tilo.sowhat.vip/api/v1` | 设置页保留调试地址覆盖 |
 
@@ -523,6 +523,7 @@ sync(accountId):
 | 0.1.2 | 2026-12-30 | 把工具链 env 接入 Hunter 用户 shell（`~/.zshrc`/`~/.bashrc`/`~/.profile` 自动 source `env.sh`），新 shell 直接可用 java/gradle/adb；同步更新 BUILD.md/AGENT/M0 记录 |
 | 0.2.0 | 2026-12-31 | **M0 完成（MINOR）**：10 模块 Gradle 骨架 + build-logic 约定插件（tilo.android.app / tilo.android.library / tilo.pure.kotlin / tilo.compose）+ 版本目录（AGP 8.13.2 / Kotlin 2.5.0 / Compose BOM 2025.12.00 等）+ VERSION 接入；`:app:assembleDebug` 成功（APK 11,090,367B，sha256 f95194e5…，versionName 0.2.0/200），`:core:model:test` 通过，`lint` 通过；BUILD.md 补全 |
 | 0.2.1 | 2026-12-31 | 与服务端 agent 的协调协议落地：`docs/SERVER_CHANGES.md` 定稿交接流程与状态（新增 ⏸ 待用户裁决）；`AGENT.md` 规则 4 补「登记后 message_agent 通知 tilo-server」；新增 `AGENTS.md`（软链 `AGENT.md`，Hermes 进入仓库自动加载项目规则）；server 侧台账为 `tilo-server/docs/ANDROID_TASKS.md`（只读） |
+| 0.3.0 | 2026-12-31 | **构建链升级（支持 Java 25）**：Gradle 9.9.4 + AGP 9.5.3 + AGP 9 新 DSL/内置 Kotlin（移除 `org.jetbrains.kotlin.android`，buildscript 强制 KGP 2.5.0）；compileSdk 37.2（`compileSdkMinor=2`）/targetSdk 37/build-tools 37.0.0；AndroidX 升级到最新（Compose BOM 2026.12.00 / material3 1.5.0 / core-ktx 1.20.0 / activity 1.13.1 / lifecycle 2.11.1 / Hilt 2.61 / Room 2.8.5 / DataStore 1.3.0 / media3 1.11.2）；JDK 21 与 JDK 25 构建均成功（APK 13,065,058B，sha256 24f9ebd5…，versionName 0.3.0/300）；test/lint 通过 |
 
 ---
 
