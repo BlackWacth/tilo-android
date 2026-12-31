@@ -522,6 +522,7 @@ sync(accountId):
 | 0.1.1 | 2026-12-30 | 构建方式改为原生 Android 工具链（去 Docker）：部署 JDK 21 / Android SDK 36 / build-tools 36.1 / Gradle 8.14.9 到 `/vol1/1000/works/tools/android/`，新增 `env.sh`、项目 `scripts/android-env.sh`/`scripts/android-build.sh`、`docs/BUILD.md`；M0-T5 完成 |
 | 0.1.2 | 2026-12-30 | 把工具链 env 接入 Hunter 用户 shell（`~/.zshrc`/`~/.bashrc`/`~/.profile` 自动 source `env.sh`），新 shell 直接可用 java/gradle/adb；同步更新 BUILD.md/AGENT/M0 记录 |
 | 0.2.0 | 2026-12-31 | **M0 完成（MINOR）**：10 模块 Gradle 骨架 + build-logic 约定插件（tilo.android.app / tilo.android.library / tilo.pure.kotlin / tilo.compose）+ 版本目录（AGP 8.13.2 / Kotlin 2.5.0 / Compose BOM 2025.12.00 等）+ VERSION 接入；`:app:assembleDebug` 成功（APK 11,090,367B，sha256 f95194e5…，versionName 0.2.0/200），`:core:model:test` 通过，`lint` 通过；BUILD.md 补全 |
+| 0.2.1 | 2026-12-31 | 与服务端 agent 的协调协议落地：`docs/SERVER_CHANGES.md` 定稿交接流程与状态（新增 ⏸ 待用户裁决）；`AGENT.md` 规则 4 补「登记后 message_agent 通知 tilo-server」；新增 `AGENTS.md`（软链 `AGENT.md`，Hermes 进入仓库自动加载项目规则）；server 侧台账为 `tilo-server/docs/ANDROID_TASKS.md`（只读） |
 
 ---
 
