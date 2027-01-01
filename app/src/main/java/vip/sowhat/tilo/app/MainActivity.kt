@@ -3,20 +3,19 @@ package vip.sowhat.tilo.app
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.ui.Modifier
-import vip.sowhat.tilo.core.design.TiloPlaceholder
+import androidx.activity.enableEdgeToEdge
+import dagger.hilt.android.AndroidEntryPoint
+import vip.sowhat.tilo.app.ui.TiloApp
+import vip.sowhat.tilo.core.design.theme.TiloTheme
 
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         setContent {
-            MaterialTheme {
-                Surface(modifier = Modifier.fillMaxSize()) {
-                    TiloPlaceholder()
-                }
+            TiloTheme {
+                TiloApp()
             }
         }
     }

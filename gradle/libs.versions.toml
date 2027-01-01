@@ -1,11 +1,13 @@
 [versions]
 agp = "9.5.3"
 kotlin = "2.5.0"
+ksp = "2.3.16"
 composeBom = "2026.12.00"
 activityCompose = "1.13.1"
 material3 = "1.5.0"
 coreKtx = "1.20.0"
 lifecycle = "2.11.1"
+navigation = "2.10.2"
 hilt = "2.61"
 hiltNavigationCompose = "1.4.0"
 ktor = "3.6.3"
@@ -26,9 +28,12 @@ kotlinComposePlugin = { module = "org.jetbrains.kotlin:compose-compiler-gradle-p
 # UI / Compose
 composeBom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
 material3 = { module = "androidx.compose.material3:material3", version.ref = "material3" }
+materialIconsCore = { module = "androidx.compose.material:material-icons-core" }
 activityCompose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
 coreKtx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
 lifecycleRuntimeCompose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
+lifecycleViewModelCompose = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycle" }
+navigationCompose = { module = "androidx.navigation:navigation-compose", version.ref = "navigation" }
 
 # DI（M1 引入）
 hiltAndroid = { module = "com.google.dagger:hilt-android", version.ref = "hilt" }
@@ -40,8 +45,10 @@ ktorCore = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
 ktorOkhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "ktor" }
 ktorContentNegotiation = { module = "io.ktor:ktor-client-content-negotiation", version.ref = "ktor" }
 ktorSerializationJson = { module = "io.ktor:ktor-serialization-kotlinx-json", version.ref = "ktor" }
+ktorClientMock = { module = "io.ktor:ktor-client-mock", version.ref = "ktor" }
 kotlinxSerializationJson = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
 coroutinesAndroid = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
+coroutinesTest = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
 
 # 持久化
 roomRuntime = { module = "androidx.room:room-runtime", version.ref = "room" }
@@ -65,4 +72,5 @@ android-library = { id = "com.android.library", version.ref = "agp" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }

@@ -10,7 +10,7 @@
 ## 0. 一页速览
 
 - **产品**：Tilo Android 客户端——以句子为中心的英语学习 App：每屏一句、每个词可点弹卡、跟读评测（读出来说出来）、FSRS 复习；**必须登录**，离线优先（本地缓存 + 可选全量数据包）。
-- **当前状态**：项目版本 `0.3.0`；**M0 ✅ 完成（7/7）**：原生 Android 工具链 + 10 模块 Gradle 骨架 + build-logic 约定插件 + VERSION 接入；构建链已升级到 **AGP 9.5.3 / Gradle 9.9.4 / Kotlin 2.5.0（内置 Kotlin）/ compileSdk 37.2 / targetSdk 37**，支持 **JDK 17–25**（JDK 21 与 JDK 25 实测构建通过）。下一步 **M1**。服务端 M1–M4 已上线 `https://tilo.sowhat.vip`。
+- **当前状态**：项目版本 `0.4.0`；**M0 ✅ 完成（7/7）**；**M1 🔨 进行中（7/8）**：主题（Paper & Ink，来自 Penpot 设计稿）+ 强制登录守卫 + Hilt + Ktor 信封/刷新单飞 + 登录/注册页 + 我的页骨架已完成，构建 + 64 条单测 + lint 通过；待 M1-T8 真机验证（本机无设备）。下一步：真机验证后进入 M2。服务端 M1–M4 已上线 `https://tilo.sowhat.vip`。
 - **模块**：`app` + `core/{model,data,design}` + `feature/{auth,flow,wordcard,readaloud,review,profile}`。
 
 ### 阶段进度总表
@@ -18,7 +18,7 @@
 | 阶段 | 交付主题 | 状态 | 进度 | 当前任务 | 详细计划文档 |
 |---|---|---|---|---|---|
 | M0 | 构建与工程基建 | ✅ 完成（2026-12-31，v0.2.0） | 7/7 | — | [stages/M0.md](stages/M0.md) |
-| M1 | 壳工程 + 强制登录 + 网络层 | ⬜ 未开始 | 0/8 | — | [stages/M1.md](stages/M1.md) |
+| M1 | 壳工程 + 强制登录 + 网络层 | 🔨 进行中 | 7/8 | M1-T8 真机验证 | [stages/M1.md](stages/M1.md) |
 | M2 | 本地优先内容层 + 句子流 + 词卡 | ⬜ 未开始 | 0/10 | — | [stages/M2.md](stages/M2.md) |
 | M3 | 跟读录音 + sherpa-onnx + 三色评测 | ⬜ 未开始 | 0/7 | — | [stages/M3.md](stages/M3.md) |
 | M4 | FSRS 复习 + 学情云同步 | ⬜ 未开始 | 0/7 | — | [stages/M4.md](stages/M4.md) |
@@ -454,7 +454,7 @@ sync(accountId):
 | 阶段 | 目标交付 | 状态 | 进度 | 当前任务 | 验收要点 | 详细计划 |
 |---|---|---|---|---|---|---|
 | M0 | Gradle 多模块 + 原生 Android 工具链（无 Docker） + 版本基础设施 + 联调地址确认 | ✅ | 7/7 | — | `:app:assembleDebug` 成功产出 APK（11.1MB, v0.2.0/200），test/lint 通过 | [M0.md](stages/M0.md) |
-| M1 | 主题/导航/登录守卫 + Hilt + Ktor/信封/刷新 + 登录注册 + 我的页骨架 | ⬜ | 0/8 | — | 真机对现网注册登录、重启保持登录、错误提示正确；单测绿 | [M1.md](stages/M1.md) |
+| M1 | 主题/导航/登录守卫 + Hilt + Ktor/信封/刷新 + 登录注册 + 我的页骨架 | 🔨 | 7/8 | M1-T8 真机验证 | 真机对现网注册登录、重启保持登录、错误提示正确；单测绿 | [M1.md](stages/M1.md) |
 | M2 | Room 内容缓存层 + 本地优先回源 + 全量导入 + 句子流 + 词卡 + 发音/TTS + 设置数据管理 | ⬜ | 0/10 | — | 在线按需与全量离线两条路径都能完整学 1 课并点词发音 | [M2.md](stages/M2.md) |
 | M3 | 录音/VAD + sherpa-onnx ASR + 对齐三色 + 结果落库 | ⬜ | 0/7 | — | 真机 5 句：绿/黄/红准确、分数合理、延迟可接受、模型管理可用 | [M3.md](stages/M3.md) |
 | M4 | FSRS 调度 + 复习队列 + SyncEngine + 多账号/登出联动 | ⬜ | 0/7 | — | 双端收敛（pull/push/LWW/tombstone）、离线队列持久化、单测绿 | [M4.md](stages/M4.md) |
@@ -524,10 +524,12 @@ sync(accountId):
 | 0.2.0 | 2026-12-31 | **M0 完成（MINOR）**：10 模块 Gradle 骨架 + build-logic 约定插件（tilo.android.app / tilo.android.library / tilo.pure.kotlin / tilo.compose）+ 版本目录（AGP 8.13.2 / Kotlin 2.5.0 / Compose BOM 2025.12.00 等）+ VERSION 接入；`:app:assembleDebug` 成功（APK 11,090,367B，sha256 f95194e5…，versionName 0.2.0/200），`:core:model:test` 通过，`lint` 通过；BUILD.md 补全 |
 | 0.2.1 | 2026-12-31 | 与服务端 agent 的协调协议落地：`docs/SERVER_CHANGES.md` 定稿交接流程与状态（新增 ⏸ 待用户裁决）；`AGENT.md` 规则 4 补「登记后 message_agent 通知 tilo-server」；新增 `AGENTS.md`（软链 `AGENT.md`，Hermes 进入仓库自动加载项目规则）；server 侧台账为 `tilo-server/docs/ANDROID_TASKS.md`（只读） |
 | 0.3.0 | 2026-12-31 | **构建链升级（支持 Java 25）**：Gradle 9.9.4 + AGP 9.5.3 + AGP 9 新 DSL/内置 Kotlin（移除 `org.jetbrains.kotlin.android`，buildscript 强制 KGP 2.5.0）；compileSdk 37.2（`compileSdkMinor=2`）/targetSdk 37/build-tools 37.0.0；AndroidX 升级到最新（Compose BOM 2026.12.00 / material3 1.5.0 / core-ktx 1.20.0 / activity 1.13.1 / lifecycle 2.11.1 / Hilt 2.61 / Room 2.8.5 / DataStore 1.3.0 / media3 1.11.2）；JDK 21 与 JDK 25 构建均成功（APK 13,065,058B，sha256 24f9ebd5…，versionName 0.3.0/300）；test/lint 通过 |
+| 0.4.0 | 2027-01-01 | **M1 实现（MINOR，7/8）**：core:design 主题（Paper & Ink 色板/字阶/圆角/间距 + 通用组件）；core:model 信封/错误码/ErrorCode/Auth DTO/AuthRules；core:data Ktor TiloApi + safeCall + MockEngine 单测；SessionManager + TokenStore（DataStore + Keystore AES-GCM）+ 刷新单飞 + 离线会话规则；Hilt 装配（KSP 2.3.16 + Hilt 2.61，Kotlin 2.5 metadata 下探 2.4.0）；TiloApp 登录守卫 + 底部三栏占位；feature:auth 登录/注册页 + feature:profile 我的页骨架；`assembleDebug` 成功（APK 17,179,303B，v0.4.0/400），64 条单测全绿，lint 通过。待真机验证 M1-T8 |
 
 ---
 
 ## 14. 下一步
 
-1. 进入 **M1**（主题/导航/登录守卫 + Hilt + Ktor/信封/刷新 + 登录注册 + 我的页骨架），详见 `docs/stages/M1.md`。
-2. 服务端变更请求见 `docs/SERVER_CHANGES.md`（公开 version 接口，不阻塞 M0–M1）。
+1. 真机验证 **M1-T8**（注册→自动登录→杀进程重启保持登录→登出→登录；错误提示；离线进主界面），通过后 M1 标 ✅。
+2. 进入 **M2**（本地优先内容层 + 句子流 + 词卡），详见 `docs/stages/M2.md`。
+3. 服务端变更请求见 `docs/SERVER_CHANGES.md`（公开 version 接口，不阻塞 M0–M1）。

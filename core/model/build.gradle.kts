@@ -1,5 +1,6 @@
 plugins {
     id("tilo.pure.kotlin")
+    alias(libs.plugins.kotlin.serialization)
 }
 
 dependencies {

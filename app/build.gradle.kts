@@ -1,6 +1,8 @@
 plugins {
     id("tilo.android.app")
     id("tilo.compose")
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.hilt)
 }
 
 android {
@@ -25,5 +27,12 @@ dependencies {
     implementation(platform(libs.composeBom))
     implementation(libs.activityCompose)
     implementation(libs.material3)
+    implementation(libs.materialIconsCore)
     implementation(libs.coreKtx)
+    implementation(libs.lifecycleRuntimeCompose)
+    implementation(libs.lifecycleViewModelCompose)
+    implementation(libs.navigationCompose)
+    implementation(libs.hiltNavigationCompose)
+    implementation(libs.hiltAndroid)
+    ksp(libs.hiltCompiler)
 }

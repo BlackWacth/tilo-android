@@ -8,8 +8,8 @@ Tilo Android 客户端：句子流英语学习 App——每屏一句、每个词
 
 ## 当前状态
 
-- 项目版本：`0.3.0`（仓库根 `VERSION` 文件，唯一版本源）
-- **M0 ✅ 完成（7/7）**：原生工具链 `/vol1/1000/works/tools/android/` + 10 模块 Gradle 骨架 + build-logic 约定插件 + VERSION 接入；构建链已升级到 **AGP 9.5.3 / Gradle 9.9.4 / Kotlin 2.5.0（内置 Kotlin）/ compileSdk 37.2 / targetSdk 37**，支持 JDK 17–25（JDK 21、JDK 25 均构建通过）；下一步 **M1**。阶段总表/进度见 `docs/PLAN.md` §0/§9
+- 项目版本：`0.4.0`（仓库根 `VERSION` 文件，唯一版本源）
+- **M0 ✅ 完成（7/7）**；**M1 🔨 进行中（7/8）**：core:design 主题（Penpot「Paper & Ink」）、core:model 信封/DTO/校验、core:data Ktor + SessionManager/刷新单飞/Keystore TokenStore、Hilt、TiloApp 登录守卫、feature:auth 登录/注册、feature:profile 我的页骨架已完成；`assembleDebug`/64 条单测/lint 通过；**待 M1-T8 真机验证**，之后进入 M2。构建链 **AGP 9.5.3 / Gradle 9.9.4 / Kotlin 2.5.0（内置）/ compileSdk 37.2 / targetSdk 37**、JDK 17–25 可构建。阶段总表/进度见 `docs/PLAN.md` §0/§9
 - 服务端 M1–M4 已上线：Base URL `https://tilo.sowhat.vip/api/v1`；契约见 `tilo-server/docs/API.md`、`tilo-server/docs/ERROR_CODES.md`
 
 ## 文档地图
@@ -103,4 +103,5 @@ feature/profile/      我的：账号、同步状态、数据/模型管理、设
 - **MySQL/SQLite 注意**：`content.db` 的 JSON 列（`senses_json` 等）用 kotlinx-serialization 解析，失败按空列表，不崩。
 - 无 Android 模拟器；`java`/`gradle`/`adb` 已通过 `~/.zshrc`、`~/.bashrc`、`~/.profile` 自动加载工具链（新 shell 直接可用；非交互脚本仍 `source scripts/android-env.sh`）；验证靠原生工具链构建 + JVM 单测 + 真机手测（APK 输出到 works 提供下载链接）。
 - **工具链位置**：`/vol1/1000/works/tools/android/`（`jdk-21/`、`sdk/`、`gradle-8.14.9/`、`gradle-home/`、`env.sh`）；构建只用 `scripts/android-build.sh`，**不要再用 Docker**（已废弃）。下载慢时 JDK 用清华镜像（Temurin 21），Maven 依赖已走阿里云镜像。
+- **Hilt + Kotlin 2.5 的 metadata 坑**：Hilt 2.61 的聚合任务（`hiltJavaCompileDebug`）所带 `kotlin-metadata-jvm` 只能读到 2.4.0，直接编译会报 `Provided Metadata instance has version 2.5.0, while maximum supported version is 2.4.0`；在 `build-logic` 约定插件给 `KotlinCompile` 加 `-Xmetadata-version=2.4.0` 解决（Hilt 升级后可移除）。KSP 用 `2.3.16`，需 `ksp` + `hilt` 两个 Gradle 插件；`@HiltViewModel` 放 feature 模块（apply `ksp`/`hilt`）。
 - **构建坑**：①pure Kotlin 模块要同时设 Java compatibility 17（否则 compileJava 21 vs compileKotlin 17 报错）；②Compose 模块单独 `tilo.compose`；③`aapt2` 不在 PATH（在 `sdk/build-tools/37.0.0/aapt2`），验证 APK 版本用全路径；④AGP 9 内置 Kotlin 的默认 KGP 较旧，需 buildscript 强制 KGP 2.5.0；⑤AGP 9 新 DSL `BaseExtension` 已删；⑥AGP 9 会自动安装缺失的 SDK platform（dl.google.com 慢时卡住）——手动解压 platform 后必须放 `package.xml` 才会被识别，否则会装到 `android-37.2-2`；⑦Gradle wrapper 分发包从 Huawei 镜像下载更快。

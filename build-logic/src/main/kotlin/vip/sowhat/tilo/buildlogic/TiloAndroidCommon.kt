@@ -48,6 +48,9 @@ internal fun Project.configureTiloKotlinJvmTarget() {
     tasks.withType(KotlinCompile::class.java).configureEach {
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_17)
+            // Kotlin 2.5.0 产出的 metadata 2.5.0 超出 Hilt 2.61 聚合任务所带 kotlin-metadata-jvm 2.3.21 的可读上限（2.4.0）；
+            // 输出 2.4.0 让 Hilt 注解处理可用，编译/运行不受影响（待 Hilt 升级后移除）。
+            freeCompilerArgs.add("-Xmetadata-version=2.4.0")
         }
     }
 }
